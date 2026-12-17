@@ -18,7 +18,8 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 
-<body class="p-2 sm:p-4 flex items-center justify-center min-h-screen font-sans">
+<body class="p-2 sm:p-4 flex items-start lg:items-center justify-center min-h-screen font-sans overflow-x-hidden">
+ <!-- <body class="p-2 sm:p-4 flex items-center justify-center min-h-screen font-sans"> -->
   <div class="animated-bg"></div>
 
   <div class="glass-container w-full max-w-6xl mx-auto rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row">
@@ -107,7 +108,7 @@
 
         <!-- Button end -->
         <div class="mt-auto w-full px-2 pb-2 pt-1 gap-2 flex justify-center">
-          <button id="history-button" class="text-xs py-2 px-3 rounded-lg bg-black/10 hover:bg-black/20 transition" data-i18n="history">History</button>
+         <button id="history-button" class="text-xs py-2 px-3 rounded-lg bg-black/10 hover:bg-black/20 transition" data-i18n="history">History</button>
           <button id="share-button" class="text-xs py-2 px-3 rounded-lg bg-black/10 hover:bg-black/20 transition disabled:opacity-50" disabled data-i18n="share">Share</button>
         </div>
       </div>
@@ -125,17 +126,20 @@
         </button>
       </div>
 
-      <!-- Country filter -->
-<div class="px-3 pb-2 flex items-center gap-2 text-xs">
+<!-- Country filter -->
+<div class="px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
     <span class="text-gray-500" data-i18n="filterLabel">Фильтр:</span>
-    <div id="country-filter" class="flex gap-1">
+    <div id="country-filter" class="flex flex-wrap gap-1">
         <button data-filter="all" class="filter-btn px-2 py-1 rounded-lg bg-black/10 hover:bg-black/20 transition" data-i18n="filterAll">Все</button>
         <button data-filter="ru"  class="filter-btn px-2 py-1 rounded-lg bg-black/10 hover:bg-black/20 transition" data-i18n="filterRu">Только Россия</button>
         <button data-filter="not-ru" class="filter-btn px-2 py-1 rounded-lg bg-black/10 hover:bg-black/20 transition" data-i18n="filterNotRu">Кроме России</button>
     </div>
 </div>
 
+
       <main id="dns-list" class="flex-grow p-2 overflow-y-auto custom-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
+      <!-- main id="dns-list" class="flex-grow p-2 lg:overflow-y-auto custom-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2 content-start"> -->
+
         <!-- Servers will be inserted here by JS -->
       </main>
     </div>
