@@ -59,10 +59,17 @@ html:not(.dark) .animated-bg {
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-color);
     transition: background-color 0.3s, border-color 0.3s;
-    height: calc(100dvh - 1rem);
+    min-height: calc(100dvh - 1rem);
 }
 
 @media (min-width: 640px) {
+    .glass-container {
+        min-height: calc(100dvh - 2rem);
+    }
+}
+
+/* Фиксированная высота только на десктопе (lg: 1024px+), где две колонки */
+@media (min-width: 1024px) {
     .glass-container {
         height: calc(100dvh - 2rem);
     }
