@@ -406,6 +406,16 @@ const translations = {
         copyFailed: 'Не удалось скопировать',
         copyJsonTitle: 'Скопировать результаты в JSON',
         copyYamlTitle: 'Скопировать результаты в YAML',
+        censorshipCheck: 'Проверка цензуры / подмены',
+        sysDnsLabel: 'Системный DNS (UDP):',
+        sysDnsClean: 'Без подмены',
+        sysDnsSpoofed: 'Обнаружена подмена ({domains})',
+        sysDnsOffline: 'Нет сети',
+        censorshipStatusLabel: 'Проверка доменов',
+        censorshipClean: 'Честный ответ (NOERROR)',
+        censorshipBlocked: 'Подмена / Фильтр ({domains})',
+        censorshipUnsupported: 'Нет данных (CORS)',
+
 
         // groups
         global: 'Глобальные',
@@ -519,6 +529,16 @@ const translations = {
         copyFailed: 'Failed to copy',
         copyJsonTitle: 'Copy results as JSON',
         copyYamlTitle: 'Copy results as YAML',
+        censorshipCheck: 'Censorship & Spoofing Check',
+        sysDnsLabel: 'System DNS (UDP):',
+        sysDnsClean: 'No spoofing',
+        sysDnsSpoofed: 'Spoofed ({domains})',
+        sysDnsOffline: 'Offline',
+        censorshipStatusLabel: 'Domain Check',
+        censorshipClean: 'Clean response (NOERROR)',
+        censorshipBlocked: 'Spoofed / Filtered ({domains})',
+        censorshipUnsupported: 'Unavailable (CORS)',
+
 
         // groups
         global: 'Global',
