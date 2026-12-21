@@ -329,6 +329,7 @@ function updateMainButton() {
     elements.mainButton.disabled = isChecking;
     elements.buttonLoader.classList.toggle('hidden', !isChecking);
     elements.buttonText.innerText = isChecking ? t('checking') : t('checkServers');
+    updateCensorshipToggleState();
 }
 
 function updateChart(percent) {
@@ -695,6 +696,125 @@ elements.shareScreenshotButton.addEventListener('click', () => {
         });
     });
 });
+// --- Состояние режима проверки цензуры ---
+let checkCensorship = localStorage.getItem('dns_censorship_check') === 'true';
+
+// --- 1. Проверка системного DNS (UDP:53) ---
+async function probeDomain(domain) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    try {
+        // mode: 'no-cors' позволяет отличить DNS NXDOMAIN (сразу TypeError: Failed to fetch)
+        // от успешного DNS-резолвинга (даже если сам сайт тормозит или режется по DPI позже)
+        await fetch(`https://${domain}/favicon.ico?_=${Date.now()}`, {
+            mode: 'no-cors',
+            cache: 'no-store',
+            signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        return 'ok';
+    } catch (err) {
+        clearTimeout(timer);
+        return err.name === 'AbortError' ? 'timeout' : 'dns_error';
+    }
+}
+let isSystemDnsChecking = false;
+
+function updateCensorshipToggleState() {
+    const toggle = document.getElementById('censorship-toggle');
+    const label = document.getElementById('censorship-label');
+    if (!toggle || !label) return;
+
+    const locked = isChecking || isSystemDnsChecking;
+    toggle.disabled = locked;
+
+    label.classList.toggle('opacity-50', locked);
+    label.classList.toggle('pointer-events-none', locked);
+    label.classList.toggle('cursor-not-allowed', locked);
+    label.classList.toggle('cursor-pointer', !locked);
+    label.classList.toggle('hover:bg-black/15', !locked);
+}
+
+async function runSystemDnsCheck() {
+    const block = document.getElementById('system-dns-block');
+    const statusEl = document.getElementById('system-dns-status');
+    if (!block || !statusEl) return;
+
+    if (!checkCensorship) {
+        block.classList.add('hidden');
+        return;
+    }
+
+    isSystemDnsChecking = true;
+    updateCensorshipToggleState();
+
+    try {
+        block.classList.remove('hidden');
+        statusEl.className = 'font-semibold text-gray-400';
+        statusEl.textContent = t('checking');
+
+        const [ctrlRes, ytRes, waRes] = await Promise.all([
+            probeDomain('www.wikipedia.org'),
+            probeDomain('youtube.com'),
+            probeDomain('whatsapp.com')
+        ]);
+
+        if (ctrlRes === 'dns_error') {
+            statusEl.className = 'font-semibold text-gray-400';
+            statusEl.textContent = t('sysDnsOffline');
+            return;
+        }
+
+        const spoofed = [];
+        if (ytRes === 'dns_error') spoofed.push('YouTube');
+        if (waRes === 'dns_error') spoofed.push('WhatsApp');
+
+        if (spoofed.length > 0) {
+            statusEl.className = 'font-semibold text-amber-500';
+            statusEl.textContent = t('sysDnsSpoofed', { domains: spoofed.join(', ') });
+        } else {
+            statusEl.className = 'font-semibold text-emerald-500';
+            statusEl.textContent = t('sysDnsClean');
+        }
+    } finally {
+        isSystemDnsChecking = false;
+        updateCensorshipToggleState();
+    }
+}
+
+
+// --- 2. Проверка DoH-сервера через JSON API (где открыт CORS) ---
+async function verifyDoHCensorship(baseUrl) {
+    const domains = ['youtube.com', 'whatsapp.com'];
+    const blocked = [];
+
+    for (const domain of domains) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${baseUrl}${sep}name=${domain}&type=A`, {
+                headers: { 'Accept': 'application/dns-json' },
+                cache: 'no-store',
+                signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (!res.ok) return { supported: false };
+
+            const data = await res.json();
+            // RFC 8427: Status 0 = NOERROR, Status 3 = NXDOMAIN
+            if (data.Status === 3 || (data.Status === 0 && (!data.Answer || data.Answer.length === 0))) {
+                blocked.push(domain);
+            }
+        } catch {
+            clearTimeout(timer);
+            return { supported: false }; // CORS закрыт или не JSON-формат
+        }
+    }
+
+    return { supported: true, blocked };
+}
+
 
 // --- Initialization ---
 (function init() {
